@@ -12,16 +12,18 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 import { useAuth } from "../context/AuthContext";
-import { getGoogleIdToken } from "../services/googleSignIn";
+import { useGoogleAuthRequest } from "../services/googleSignIn";
 import styles from "../styles/AuthStyles";
 
 export default function LoginScreen({ navigation }) {
   const { login, loginWithGoogleToken, user } = useAuth();
-const [identifier, setIdentifier] =
-  useState("");
+
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const [request, response, promptAsync] = useGoogleAuthRequest();
 
   useEffect(() => {
     if (user) {
@@ -32,19 +34,43 @@ const [identifier, setIdentifier] =
     }
   }, [user, navigation]);
 
+  useEffect(() => {
+    async function handleGoogleResponse() {
+      if (response?.type !== "success") return;
+
+      try {
+        setLoading(true);
+
+        const idToken =
+          response.params?.id_token ||
+          response.authentication?.idToken;
+
+        if (!idToken) {
+          throw new Error("Google login did not return an ID token.");
+        }
+
+        await loginWithGoogleToken(idToken);
+      } catch (authError) {
+        setError(getAuthMessage(authError));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    handleGoogleResponse();
+  }, [response]);
+
   async function handleLogin() {
     setError("");
 
-   if (!identifier || !password) {
-  setError(
-    "Enter username/email and password."
-  );
-  return;
-}
+    if (!identifier || !password) {
+      setError("Enter username/email and password.");
+      return;
+    }
 
     try {
       setLoading(true);
-   await login(identifier, password);
+      await login(identifier, password);
     } catch (authError) {
       setError(getAuthMessage(authError));
     } finally {
@@ -56,13 +82,9 @@ const [identifier, setIdentifier] =
     setError("");
 
     try {
-      setLoading(true);
-      const idToken = await getGoogleIdToken();
-      await loginWithGoogleToken(idToken);
+      await promptAsync();
     } catch (authError) {
       setError(getAuthMessage(authError));
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -77,23 +99,19 @@ const [identifier, setIdentifier] =
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.container}
         >
-       <TouchableOpacity
-  onPress={() => navigation.goBack()}
-  activeOpacity={0.7}
-  hitSlop={{
-    top: 15,
-    bottom: 15,
-    left: 15,
-    right: 15,
-  }}
-  style={styles.backButton}
->
-  <Ionicons
-    name="chevron-back"
-    size={28}
-    color="#222"
-  />
-</TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}
+            hitSlop={{
+              top: 15,
+              bottom: 15,
+              left: 15,
+              right: 15,
+            }}
+            style={styles.backButton}
+          >
+            <Ionicons name="chevron-back" size={28} color="#222" />
+          </TouchableOpacity>
 
           <Image
             source={require("../../assets/images/logo.png")}
@@ -103,28 +121,27 @@ const [identifier, setIdentifier] =
 
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
-            Log in and keep planning better trips
-            together.
+            Log in and keep planning better trips together.
           </Text>
 
           <View style={styles.form}>
-  <TextInput
-  style={styles.input}
-  value={identifier}
-  onChangeText={setIdentifier}
-  placeholder="Username or Email"
-  placeholderTextColor="#64748B"
-  autoCapitalize="none"
-/>
+            <TextInput
+              style={styles.input}
+              value={identifier}
+              onChangeText={setIdentifier}
+              placeholder="Username or Email"
+              placeholderTextColor="#64748B"
+              autoCapitalize="none"
+            />
 
-<TextInput
-  style={styles.input}
-  value={password}
-  onChangeText={setPassword}
-  placeholder="Password"
-  placeholderTextColor="#64748B"
-  secureTextEntry
-/>
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Password"
+              placeholderTextColor="#64748B"
+              secureTextEntry
+            />
 
             {error ? (
               <Text style={styles.error} selectable>
@@ -133,19 +150,14 @@ const [identifier, setIdentifier] =
             ) : null}
 
             <TouchableOpacity
-              style={[
-                styles.button,
-                loading && styles.buttonDisabled,
-              ]}
+              style={[styles.button, loading && styles.buttonDisabled]}
               onPress={handleLogin}
               disabled={loading}
             >
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.buttonText}>
-                  Login
-                </Text>
+                <Text style={styles.buttonText}>Login</Text>
               )}
             </TouchableOpacity>
 
@@ -154,34 +166,20 @@ const [identifier, setIdentifier] =
             <TouchableOpacity
               style={[
                 styles.googleButton,
-                loading && styles.buttonDisabled,
+                (loading || !request) && styles.buttonDisabled,
               ]}
               onPress={handleGooglePress}
-              disabled={loading}
+              disabled={loading || !request}
             >
-              <Ionicons
-                name="logo-google"
-                size={20}
-                color="#5B35F2"
-              />
-              <Text style={styles.googleText}>
-                Continue with Google
-              </Text>
+              <Ionicons name="logo-google" size={20} color="#5B35F2" />
+              <Text style={styles.googleText}>Continue with Google</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.switchRow}>
-            <Text style={styles.switchText}>
-              New to Trippin?
-            </Text>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate("Signup")
-              }
-            >
-              <Text style={styles.switchLink}>
-                Sign up
-              </Text>
+            <Text style={styles.switchText}>New to Trippin?</Text>
+            <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
+              <Text style={styles.switchLink}>Sign up</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

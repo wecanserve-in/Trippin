@@ -1,5 +1,9 @@
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import {
+  ActivityIndicator,
+  View,
+} from "react-native";
+
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import HomeScreen from "../screens/HomeScreen";
@@ -17,6 +21,8 @@ import ChatScreen from "../screens/ChatScreen";
 import AddMembersScreen from "../screens/AddMembersScreen";
 import ViewMembersScreen from "../screens/ViewMembersScreen";
 import NotificationsScreen from "../screens/NotificationsScreen";
+import ExpensesScreen from "../screens/ExpensesScreen";
+import PlanScreen from "../screens/PlanScreen";
 
 import { useAuth } from "../context/AuthContext";
 
@@ -47,6 +53,11 @@ export default function AppNavigator() {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
+        animation: "fade",
+        animationDuration: 180,
+        contentStyle: {
+          backgroundColor: "#fff",
+        },
       }}
     >
       {user ? (
@@ -67,48 +78,56 @@ export default function AppNavigator() {
           />
 
           <Stack.Screen
-  name="Gallery"
-  component={
-    GalleryScreen
-  }
-/>
-
+            name="Gallery"
+            component={GalleryScreen}
+          />
 <Stack.Screen
-  name="VideoGallery"
-  component={
-    VideoGalleryScreen
-  }
-/>
-
-         <Stack.Screen
-  name="CreateTrip"
-  component={CreateTripScreen}
+  name="Expenses"
+  component={ExpensesScreen}
 />
 <Stack.Screen
-  name="Notifications"
-  component={NotificationsScreen}
-  options={{
-    headerShown: false,
+  name="Plan"
+  component={PlanScreen}
+/>
+          <Stack.Screen
+            name="VideoGallery"
+            component={VideoGalleryScreen}
+          />
+
+          <Stack.Screen
+            name="CreateTrip"
+            component={CreateTripScreen}
+            options={{
+    animation: "slide_from_bottom",
   }}
-/>
+          />
 
-<Stack.Screen
-  name="Chat"
-  component={ChatScreen}
-/>
+          <Stack.Screen
+            name="Notifications"
+            component={NotificationsScreen}
+            options={{
+    animation: "slide_from_right",}}
+          />
 
-<Stack.Screen
-  name="Profile"
-  component={ProfileScreen}
-/>
-<Stack.Screen
-  name="AddMembers"
-  component={AddMembersScreen}
-/>
-<Stack.Screen
-  name="ViewMembers"
-  component={ViewMembersScreen}
-/>
+          <Stack.Screen
+            name="Chat"
+            component={ChatScreen}
+          />
+
+          <Stack.Screen
+            name="Profile"
+            component={ProfileScreen}
+          />
+
+          <Stack.Screen
+            name="AddMembers"
+            component={AddMembersScreen}
+          />
+
+          <Stack.Screen
+            name="ViewMembers"
+            component={ViewMembersScreen}
+          />
         </>
       ) : (
         <>

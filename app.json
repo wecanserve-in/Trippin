@@ -27,6 +27,7 @@
         "READ_MEDIA_IMAGES",
         "WRITE_EXTERNAL_STORAGE"
       ],
+      
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -38,7 +39,7 @@
     },
     "plugins": [
       "expo-video",
-      "@react-native-google-signin/google-signin",
+     
       "@react-native-community/datetimepicker",
       "expo-web-browser",
       "expo-font"

@@ -15,7 +15,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
-} from "@firebase/auth";
+} from  "firebase/auth";
 
 import {
   collection,

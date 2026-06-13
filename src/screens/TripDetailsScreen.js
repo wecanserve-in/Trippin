@@ -122,21 +122,8 @@ export default function TripDetailsScreen({
     return unsub;
   }, []);
 
-  const liveBudget =
-    tripData?.budget || budget;
-
   const liveMembers =
     tripData?.members || members;
-
-  const payments =
-    tripData?.payments || {};
-
-  const liveCollected =
-    Object.values(payments).reduce(
-      (sum, payment) =>
-        sum + (payment.amount || 0),
-      0
-    );
 
   const financeLocked =
     tripData?.financeLocked || false;
@@ -185,98 +172,8 @@ export default function TripDetailsScreen({
   const totalMembers =
     activeMembers.length || 1;
 
-  const perPerson =
-    Math.ceil(liveBudget / totalMembers);
-
-  const userPayment =
-    payments[user?.uid] || null;
-
-  const amountAlreadyPaid =
-    userPayment?.amount || 0;
-
-  const remainingAmount =
-    perPerson - amountAlreadyPaid;
-
-  const hasCredit =
-    remainingAmount < 0;
-
-  const canPay =
-    financeLocked &&
-    paymentWindowOpen &&
-    remainingAmount > 0;
-
-  const progress =
-    liveBudget > 0
-      ? Math.min(
-          Math.round(
-            (liveCollected / liveBudget) *
-              100
-          ),
-          100
-        )
-      : 0;
-
   const visibleAvatars =
     activeMembers.slice(0, 3);
-
-  const handlePayment = () => {
-    if (!canPay) {
-      Alert.alert(
-        "Payments Closed",
-        "Payments open 2 days before trip."
-      );
-      return;
-    }
-
-    Alert.alert(
-      "Test Payment",
-      `Pay ₹${remainingAmount}?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Pay",
-          onPress: async () => {
-            try {
-              const newTotalPaid =
-                amountAlreadyPaid +
-                remainingAmount;
-
-              await updateDoc(
-                doc(db, "trips", tripId),
-                {
-                  collected:
-                    liveCollected +
-                    remainingAmount,
-
-                  [`payments.${user.uid}`]: {
-                    amount: newTotalPaid,
-                    status: "paid",
-                    paidAt:
-                      new Date().toISOString(),
-                    paymentId: "",
-                    paymentMethod: "test",
-                  },
-                }
-              );
-
-              Alert.alert(
-                "Success",
-                "Payment Recorded"
-              );
-            } catch (e) {
-              Alert.alert(
-                "Error",
-                e.message
-              );
-            }
-          },
-        },
-      ]
-    );
-  };
 
   const deleteTrip = () => {
     if (
@@ -456,6 +353,55 @@ export default function TripDetailsScreen({
     );
   };
 
+  const ActionButton = ({
+    title,
+    icon,
+    onPress,
+    fullWidth = false,
+  }) => (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        flex: fullWidth ? 0 : 1,
+        width: fullWidth
+          ? "100%"
+          : undefined,
+        backgroundColor: "#FFFFFF",
+        borderRadius: 22,
+        paddingVertical: 22,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: "#E5E7EB",
+        shadowColor: "#000",
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        shadowOffset: {
+          width: 0,
+          height: 3,
+        },
+        elevation: 2,
+      }}
+    >
+      <Ionicons
+        name={icon}
+        size={30}
+        color="#2563EB"
+      />
+
+      <Text
+        style={{
+          marginTop: 8,
+          color: "#111827",
+          fontWeight: "800",
+          fontSize: 15,
+        }}
+      >
+        {title}
+      </Text>
+    </TouchableOpacity>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -584,362 +530,131 @@ export default function TripDetailsScreen({
             View All Members
           </Text>
         </TouchableOpacity>
+
         {user?.uid === creatorId &&
-  !financeLocked &&
-  !paymentWindowOpen && (
-    <TouchableOpacity
-      onPress={() =>
-        navigation.navigate(
-          "CreateTrip",
-          {
-            tripId,
-          }
-        )
-      }
-      style={{
-        marginHorizontal: 20,
-        marginTop: 12,
-        backgroundColor: "#EEF2FF",
-        paddingVertical: 14,
-        borderRadius: 16,
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Ionicons
-        name="create-outline"
-        size={20}
-        color="#2563EB"
-      />
-
-      <Text
-        style={{
-          marginLeft: 8,
-          color: "#2563EB",
-          fontWeight: "800",
-          fontSize: 15,
-        }}
-      >
-        Edit Trip Details
-      </Text>
-    </TouchableOpacity>
-  )}
-
-        <View style={styles.budgetProgressCard}>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent:
-                "space-between",
-              alignItems: "flex-start",
-            }}
-          >
-            <View>
-              <Text
-                style={styles.cardLabel}
-              >
-                Trip Budget
-              </Text>
-
-              <Text
-                style={styles.bigBudget}
-              >
-                ₹
-                {liveBudget.toLocaleString()}
-              </Text>
-            </View>
-
-            <View
+          !financeLocked &&
+          !paymentWindowOpen && (
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate(
+                  "CreateTrip",
+                  {
+                    tripId,
+                  }
+                )
+              }
               style={{
-                backgroundColor: "#EFF6FF",
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                borderRadius: 20,
+                marginHorizontal: 20,
+                marginTop: 12,
+                backgroundColor: "#d3d9e8",
+                paddingVertical: 14,
+                borderRadius: 16,
                 flexDirection: "row",
+                justifyContent: "center",
                 alignItems: "center",
               }}
             >
               <Ionicons
-                name="people"
-                size={16}
+                name="create-outline"
+                size={20}
                 color="#2563EB"
               />
 
               <Text
                 style={{
-                  marginLeft: 6,
+                  marginLeft: 8,
                   color: "#2563EB",
-                  fontWeight: "700",
+                  fontWeight: "800",
+                  fontSize: 15,
                 }}
               >
-                {totalMembers}
+                Edit Trip Details
               </Text>
-            </View>
-          </View>
+            </TouchableOpacity>
+          )}
 
+        <View
+          style={{
+            marginHorizontal: 20,
+            marginTop: 22,
+          }}
+        >
           <View
             style={{
               flexDirection: "row",
-              justifyContent:
-                "space-between",
-              marginTop: 15,
+              gap: 14,
+              marginBottom: 14,
             }}
           >
-            <Text
-              style={styles.cardLabel}
-            >
-              Collected
-            </Text>
-
-            <Text
-              style={styles.greenText}
-            >
-              ₹
-              {liveCollected.toLocaleString()}
-            </Text>
-          </View>
-
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent:
-                "space-between",
-              marginTop: 12,
-            }}
-          >
-            <Text
-              style={styles.cardLabel}
-            >
-              Your Share
-            </Text>
-
-            <Text
-              style={{
-                fontWeight: "700",
-                color: "#2563EB",
-              }}
-            >
-              ₹{perPerson}
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.progressTrack,
-              {
-                marginTop: 18,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${progress}%`,
-                },
-              ]}
+            <ActionButton
+              title="Chat"
+              icon="chatbubble-outline"
+              onPress={() =>
+                navigation.navigate("Chat", {
+                  tripId,
+                  tripName: title,
+                })
+              }
             />
-          </View>
 
-          <Text
-            style={{
-              marginTop: 8,
-              textAlign: "right",
-              color: "#64748B",
-            }}
-          >
-            {progress}% Collected
-          </Text>
-
-          <View
-            style={{
-              marginTop: 20,
-            }}
-          >
-            {!paymentWindowOpen ? (
-              <View
-                style={{
-                  backgroundColor:
-                    "#E5E7EB",
-                  paddingVertical: 16,
-                  borderRadius: 14,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    color: "#475569",
-                    fontWeight: "700",
-                    fontSize: 15,
-                  }}
-                >
-                  Payments open 2 days
-                  before trip
-                </Text>
-              </View>
-            ) : hasCredit ? (
-              <View
-                style={{
-                  backgroundColor:
-                    "#ECFDF5",
-                  paddingVertical: 16,
-                  borderRadius: 14,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    color: "#16A34A",
-                    fontWeight: "700",
-                    fontSize: 16,
-                  }}
-                >
-                  Credit ₹
-                  {Math.abs(
-                    remainingAmount
-                  )}
-                </Text>
-              </View>
-            ) : remainingAmount === 0 ? (
-              <View
-                style={{
-                  backgroundColor:
-                    "#22C55E",
-                  paddingVertical: 16,
-                  borderRadius: 14,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    color: "#fff",
-                    fontWeight: "700",
-                    fontSize: 16,
-                  }}
-                >
-                  ✓ Payment Completed
-                </Text>
-              </View>
-            ) : (
-              <>
-                {amountAlreadyPaid > 0 && (
-                  <Text
-                    style={{
-                      marginBottom: 8,
-                      color: "#DC2626",
-                      fontWeight: "700",
-                      textAlign:
-                        "center",
-                    }}
-                  >
-                    Additional Payment
-                    Required ₹
-                    {remainingAmount}
-                  </Text>
-                )}
-
-                <TouchableOpacity
-                  style={styles.payButton}
-                  onPress={
-                    handlePayment
+            <ActionButton
+              title="Media"
+              icon="camera-outline"
+              onPress={() =>
+                navigation.navigate(
+                  "Photos",
+                  {
+                    tripId,
                   }
-                >
-                  <Text
-                    style={{
-                      color: "#fff",
-                      fontWeight: "700",
-                      fontSize: 16,
-                    }}
-                  >
-                    Pay ₹
-                    {remainingAmount}
-                  </Text>
-                </TouchableOpacity>
-              </>
-            )}
+                )
+              }
+            />
           </View>
-        </View>
 
-        <View style={styles.actionContainer}>
-          <TouchableOpacity
-            style={styles.actionItem}
-            onPress={() =>
-              navigation.navigate("Chat", {
-                tripId,
-                tripName: title,
-              })
-            }
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 14,
+              marginBottom: 14,
+            }}
           >
-            <Ionicons
-              name="chatbubble"
-              size={26}
-              color="#2563EB"
+            <ActionButton
+              title="Plan"
+              icon="map-outline"
+              onPress={() =>
+  navigation.navigate("Plan", {
+    tripId,
+    title,
+  })
+}
             />
-            <Text style={styles.actionText}>
-              Chat
-            </Text>
-          </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.actionItem}
-          >
-            <Ionicons
-              name="wallet"
-              size={26}
-              color="#2563EB"
+            <ActionButton
+              title="Stay"
+              icon="bed-outline"
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "Stay details will be added soon."
+                )
+              }
             />
-            <Text style={styles.actionText}>
-              Expenses
-            </Text>
-          </TouchableOpacity>
+          </View>
 
-          <TouchableOpacity
-            style={styles.actionItem}
-          >
-            <Ionicons
-              name="bed"
-              size={26}
-              color="#2563EB"
-            />
-            <Text style={styles.actionText}>
-              Stay
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionItem}
-          >
-            <Ionicons
-              name="map"
-              size={26}
-              color="#2563EB"
-            />
-            <Text style={styles.actionText}>
-              Plan
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionItem}
+          <ActionButton
+            title="Expenses"
+            icon="wallet-outline"
+            fullWidth
             onPress={() =>
               navigation.navigate(
-                "Photos",
+                "Expenses",
                 {
                   tripId,
+                  title,
                 }
               )
             }
-          >
-            <Ionicons
-              name="camera"
-              size={26}
-              color="#2563EB"
-            />
-            <Text style={styles.actionText}>
-              Media
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
 
         {user?.uid === creatorId && (
@@ -947,14 +662,13 @@ export default function TripDetailsScreen({
             onPress={deleteTrip}
             style={{
               marginHorizontal: 20,
-              marginTop: 10,
+              marginTop: 24,
               marginBottom: 30,
               backgroundColor: "#DC2626",
               paddingVertical: 15,
               borderRadius: 14,
               flexDirection: "row",
-              justifyContent:
-                "center",
+              justifyContent: "center",
               alignItems: "center",
             }}
           >
